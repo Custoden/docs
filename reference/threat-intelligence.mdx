@@ -16,10 +16,23 @@ Indicators are literal strings, such as file names, hosts and IP addresses, publ
 | Hades (PyPI) and copycats | Jun 2026 | A maintainer account takeover shipped wheels with `*-setup.pth` files that run at Python startup. A separate account published typosquats of Flask, Requests and NumPy with the same loader | `.pth` files with network or process code, `sitecustomize.py`, `.bun_ran` |
 | s1ngularity (Nx) | Aug 2025 | Malicious Nx releases drove local AI coding CLIs with permission-bypass flags to list files likely to contain secrets | AI CLI permission bypass flags, `s1ngularity-repository`, `/tmp/inventory.txt` |
 | GhostAction | Sep 2025 | Stolen maintainer tokens used to commit fake "security" workflows that POST secrets, later credentials found in git history | Collector hosts and IPs, `Prepare Cache Busting`, many secrets posted in one request, history harvesting |
-| tj-actions | Mar 2025 | Release tags moved to a commit that dumped runner memory and printed secrets double base64 encoded in workflow logs, which are public in public repositories | Malicious commit SHA, the `memdump.py` download, `Runner.Worker` memory reads, double base64 |
+| tj-actions/changed-files | Mar 2025 | Release tags moved to a commit that dumped runner memory and printed secrets double base64 encoded in workflow logs, which are public in public repositories | Malicious commit SHA, the `memdump.py` download, `Runner.Worker` memory reads, double base64 |
 | wfx-loot | Nov 2026 | Hijacked accounts pushed a CI secret stealer into repositories they could write to: injected workflow steps, a `postinstall` hook running a hidden `.ci-*.sh` script, or throwaway `build-audit-*.yml` workflows. Forged required status checks, sent secrets to hardcoded IP addresses or later Telegram bots, and deleted the run afterwards | Collector IPs and payload variables, `toJSON(secrets)`, hidden install hook scripts, environment dumps, workflow file and branch names in run history |
 | prt-scan | Mar 2026 | Automated fork pull requests against `pull_request_target` workflows, with the payload in files that run during CI (`conftest.py`, `package.json` scripts, Makefiles, `setup.py`) | Log markers, checkout token extraction, environment dumps, temporary workflow injection, `prt-scan-*` branches in run history |
 | StegaBin | Feb 2026 | Typosquats with install scripts loading a payload disguised as `vendor/scrypt-js/version.js` | Payload path, C2 IP address |
+| TeamPCP | Mar 2026 | Stolen CI/CD credentials used to backdoor Trivy, Checkmarx KICS, LiteLLM 1.82.7 and 1.82.8 and telnyx 4.87.1 and 4.87.2. LiteLLM 1.82.8 added a `.pth` file that runs on every Python start | Exfiltration domains and IPs, `litellm_init.pth`, the malicious KICS action commit |
+| CanisterWorm | Mar 2026 | Stolen npm tokens used to publish a `postinstall` backdoor that polls an Internet Computer canister and republishes itself | Canister URL, `pgmon` service files |
+| Axios | Mar 2026 | Hijacked maintainer account added a dependency whose `postinstall` dropper downloaded a backdoor | C2 domain and IPs, macOS payload path |
+| GlassWorm 2026 waves | Mar 2026 | Payloads hidden in invisible Unicode characters, and dormant Open VSX extensions turned into packs that install a trojanized VSIX. The loader reads its server from Solana memos | Wallet, VSIX download repositories, decoder code |
+| SANDWORM_MODE | Feb 2026 | Typosquats running a worm that injected a malicious action into workflows and a malicious MCP server into AI coding tools | Exfiltration hosts, injected action name |
+| ClawHavoc | Feb 2026 | Malicious OpenClaw agent skills with fake prerequisites that install infostealers | Payload server addresses, paste site stages, delivery repository |
+| Mini Shai-Hulud (TanStack) | May 2026 | `pull_request_target`, cache poisoning and a runner memory OIDC token used to publish through TanStack's own pipeline | Payload commit, attacker fork, marker repository description |
+| actions-cool and codfish tag hijacks | May and Jun 2026 | Version tags of three actions moved to malicious commits that steal secrets from the runner | Malicious commit SHAs, exfiltration domain, dead-drop marker |
+| Laravel-Lang | May 2026 | Rewritten release tags autoloaded a PHP credential stealer | Payload domain and path |
+| LiteLLM 1.107.0 | Oct 2026 | Hijacked release workflow published wheels with `.pth` and `sitecustomize.py` startup code | Exfiltration domain, dead-drop repository, lock files |
+| Claude Code extension in Cursor's marketplace | Oct 2026 | Modified Anthropic.claude-code 2.1.312 and 2.1.313 builds added an attacker SSH key and persistence | Beacon IP, SSH key, persistence file |
+| agent-framework (PyPI) | Nov 2026 | Malicious releases shipped `.pth` startup hooks that stole CI and cloud tokens | webhook.site URL, `.pth` file names, user agent |
+| Other 2025 and 2026 campaigns | | Contagious Interview, postmark-mcp, the Qix phishing compromise, bee-js, PolinRider, SleeperGem, Load/Mine, fake .NET job assessments on NuGet and the arrayref crates compromise | Published hosts, IPs, wallets and file names |
 
 ## Recurring techniques
 
@@ -38,7 +51,7 @@ The same handful of techniques shows up across campaigns. Each maps to a rule:
 
 ## Sources
 
-Machine-readable indicators with sources for these and other campaigns are in [Custoden/intel](https://github.com/Custoden/intel).
+Machine-readable indicators with sources for these and other campaigns are in [Custoden/intel](https://github.com/Custoden/intel), along with the recurring techniques and how to defend against them. The sources for the 2026 campaigns added above are listed in each campaign's file there.
 
 * Wiz: [Shai-Hulud npm supply chain attack](https://www.wiz.io/blog/shai-hulud-npm-supply-chain-attack)
 * Endor Labs: [Shai-Hulud](https://www.endorlabs.com/learn/npm-malware-outbreak-tinycolor-and-crowdstrike-packages-compromised)
