@@ -7,8 +7,8 @@ They apply per client IP address and are counted in units.
 
 | Window | Units |
 |---|---|
-| Per minute | 10 |
-| Per day | 100 |
+| Per minute | 20 |
+| Per day | 300 |
 
 ## Cost per request
 
@@ -29,8 +29,8 @@ Requests rejected for invalid input are not charged.
 
 | Window | Scans |
 |---|---|
-| Per hour | 2 |
-| Per day | 10 |
+| Per hour | 4 |
+| Per day | 20 |
 
 Cached results (the same repository within 10 minutes) are free, and so are requests that fail because the repository was not found or GitHub was unavailable. On this endpoint the `RateLimit-*` headers describe the hourly scan limit, and `details.scope` in a `429` is `hour` or `day`.
 
@@ -51,7 +51,7 @@ The API returns `429 Too Many Requests` with a `Retry-After` header in seconds:
 ```http
 HTTP/1.1 429 Too Many Requests
 Retry-After: 42
-RateLimit-Limit: 10
+RateLimit-Limit: 20
 RateLimit-Remaining: 0
 RateLimit-Reset: 42
 ```
@@ -60,7 +60,7 @@ RateLimit-Reset: 42
 {
   "error": {
     "code": "rate_limited",
-    "message": "Rate limit exceeded (10 requests per minute). Retry in 42 seconds.",
+    "message": "Rate limit exceeded (20 requests per minute). Retry in 42 seconds.",
     "details": { "scope": "minute", "retry_after": 42 }
   },
   "request_id": "0b9d6a3e-1f0e-4c51-9a8e-2f4f8f0c6d11"

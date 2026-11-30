@@ -215,7 +215,7 @@ paths:
     get:
       operationId: scanRepository
       summary: Scan a repository
-      description: Dependencies, workflows and CI files of a public repository. Limited to 2 scans per hour and 10 per day. Cached results are free.
+      description: Dependencies, workflows and CI files of a public repository. Limited to 4 scans per hour and 20 per day. Cached results are free.
       parameters:
         - name: owner
           in: path
