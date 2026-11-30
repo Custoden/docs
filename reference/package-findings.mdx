@@ -38,6 +38,10 @@ These come from scanning the published artifact. See [Artifact](/api-reference/c
 | `cloud-metadata` | medium | Queries the cloud instance metadata service |
 | `bare-ip-request` | medium | Sends requests to a hardcoded public IP address |
 | `wallet-hijack` | critical | npm only. Replaces `fetch`, `XMLHttpRequest` or wallet calls and recognizes cryptocurrency addresses, the way browser wallet drainers swap the recipient of a payment |
+| `install-script-mismatch` | high | npm only. The package's own `package.json` runs an install script that the registry listing does not show. npm runs the package's version, so tools that only read the registry miss it |
+| `gyp-command` | high | npm only. The native build configuration runs a shell or network command while the package installs |
+| `dns-exfiltration` | high | npm only. Install-time code puts host, user or environment data into DNS lookups, a way to send data out that most firewalls allow |
+| `xor-encoded-payload` | high or critical | npm only. Ships a script or executable hidden with simple XOR encoding. Critical when the package also ships a prebuilt native module that could decode and run it |
 
 ## Release history
 
@@ -48,6 +52,7 @@ npm only. These compare the checked version with the versions published before i
 | `release-history-break` | low to high | The version differs from the one before it in several ways that often come with a compromised release, such as a new publisher or publisher email, no provenance or trusted publishing where the previous version had it, no link to a source commit, a different repository, or a much larger size. The `detail` lists what changed. Higher when more changed or the version runs install scripts |
 | `install-script-added` | high | The version adds an install script to a package whose earlier versions never ran code on install |
 | `new-dependency-install-script` | high | The version adds a dependency that no earlier version had, and that dependency runs code on install. The `detail` says when the dependency was first published if that was recent |
+| `entry-gained-capabilities` | medium or high | The package's main or bin code can now reach the network and run commands, and could not in the previous release. High when the version also has a new publisher or other release history changes |
 
 ## Reputation
 
