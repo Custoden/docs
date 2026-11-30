@@ -1,0 +1,75 @@
+---
+title: "MCP server for AI agents"
+description: "Let Cursor, Claude Code and other AI coding agents check packages and workflows before they use them."
+---
+
+The [Custoden MCP server](https://github.com/Custoden/mcp) gives AI coding agents tools that call this API. The agent can check an npm or PyPI package before installing it, review a GitHub Actions workflow as it writes it, and scan a public repository when you ask.
+
+AI assistants sometimes suggest packages that do not exist, and attackers register those names. With the MCP server, the agent learns that a package is missing, new, unpopular or malicious before it runs `npm install`.
+
+## Install
+
+Requires Node.js 20 or later. No account or API key.
+
+<Tabs>
+  <Tab title="Cursor">
+    Add to `~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project:
+
+    ```json
+    {
+      "mcpServers": {
+        "custoden": {
+          "command": "npx",
+          "args": ["-y", "@custoden/mcp"]
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add custoden -- npx -y @custoden/mcp
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    Add to `.vscode/mcp.json`:
+
+    ```json
+    {
+      "servers": {
+        "custoden": {
+          "command": "npx",
+          "args": ["-y", "@custoden/mcp"]
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+Other clients that support stdio servers can run `npx -y @custoden/mcp`.
+
+## Tools
+
+| Tool | Endpoint |
+|---|---|
+| `check_package` | [Check a package](/api-reference/check-a-package) |
+| `check_packages` | [Check multiple packages](/api-reference/check-multiple-packages) |
+| `analyze_workflow` | [Analyze a workflow](/api-reference/analyze-a-workflow) |
+| `analyze_ci_files` | [Analyze CI files](/api-reference/analyze-ci-files) |
+| `scan_repository` | [Scan a repository](/api-reference/scan-a-repository) |
+| `scan_recent_runs` | [Scan recent runs](/api-reference/scan-recent-runs) |
+
+All tools are read-only. A package that does not exist is returned as a normal result with a warning, so the agent stops instead of retrying.
+
+## Check every new dependency
+
+Agents call the tools when they judge them useful. To make package checks automatic, add a line to your agent rules, such as `AGENTS.md` or a Cursor rule:
+
+```
+Before adding or installing an npm or PyPI package, check it with the custoden check_package tool.
+```
+
+## Rate limits
+
+The tools share the API's [rate limits](/getting-started/rate-limits) for your IP address. When a limit is reached, the tool returns the error with the seconds to wait.

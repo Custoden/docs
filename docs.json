@@ -68,6 +68,7 @@
             "group": "Guides",
             "pages": [
               "guides/github-action",
+              "guides/mcp-server",
               "guides/block-risky-packages-in-ci",
               "guides/scan-workflows-on-pull-requests"
             ]
