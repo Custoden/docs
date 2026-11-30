@@ -69,7 +69,7 @@ def pytest_configure(config):
 | Field | Type | Description |
 |---|---|---|
 | `summary` | object | Count of findings per severity, plus `total` |
-| `files` | array | Each file with its `kind`: `package-manifest`, `python-build`, `python-test-setup`, `makefile`, `script`, `action` or `source` |
+| `files` | array | Each file with its `kind`: `package-manifest`, `python-build`, `python-test-setup`, `makefile`, `script`, `action`, `documentation` (Markdown, CSV and other text files, which only get `campaign-reference` findings) or `source` |
 | `findings` | array | See [CI file rules](/reference/ci-file-rules) |
 
 ### Finding

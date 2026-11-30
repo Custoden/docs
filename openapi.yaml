@@ -390,7 +390,7 @@ components:
             type: object
             properties:
               path: { type: string }
-              kind: { type: string, enum: [package-manifest, python-build, python-test-setup, makefile, script, action, source] }
+              kind: { type: string, enum: [package-manifest, python-build, python-test-setup, makefile, script, action, documentation, source] }
         findings: { type: array, items: { $ref: '#/components/schemas/FileFinding' } }
 
     RunsReport:
