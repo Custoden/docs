@@ -1,0 +1,109 @@
+---
+title: "Scan a lockfile"
+openapi: "POST /v1/packages/lockfile"
+description: "Checks every package in a lockfile for known malware and vulnerabilities in one request."
+---
+
+Send a whole lockfile and get back every package in it that is known malware, has known vulnerabilities, or is installed from git instead of the registry. This covers transitive dependencies too, which a list of direct dependencies misses.
+
+Supported files:
+
+| File | Ecosystem |
+|---|---|
+| `package-lock.json`, `npm-shrinkwrap.json` | npm |
+| `pnpm-lock.yaml` | npm |
+| `yarn.lock` (classic and Berry) | npm |
+| `poetry.lock`, `uv.lock` | PyPI |
+| `requirements.txt` (and `requirements-*.txt`) | PyPI |
+
+The file is analyzed in memory and not stored. Each request costs 5 units of your [rate limit](/getting-started/rate-limits). The body can be up to 5 MB.
+
+## Request
+
+Send the file as the raw body and its name as `?filename=`:
+
+```bash
+curl -X POST "https://api.custoden.com/v1/packages/lockfile?filename=package-lock.json" \
+  --data-binary @package-lock.json
+```
+
+Or as JSON:
+
+```json
+{ "filename": "package-lock.json", "content": "<file contents>" }
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `filename` | string | File name, used to pick the format. A path is accepted, only the last part is used |
+| `content` | string | Full file contents |
+
+## Example
+
+```json
+{
+  "lockfile": { "filename": "package-lock.json", "ecosystem": "npm", "packages": 412 },
+  "summary": { "critical": 1, "high": 1, "medium": 0, "low": 0, "info": 0, "total": 2 },
+  "findings": [
+    {
+      "rule": "known-malicious",
+      "severity": "critical",
+      "title": "chalk@5.6.1 is a known malicious package",
+      "detail": "...",
+      "line": null,
+      "package": { "ecosystem": "npm", "name": "chalk", "version": "5.6.1" },
+      "remediation": "Remove the package, rotate every credential the install could reach, and rebuild affected machines.",
+      "references": ["https://osv.dev/vulnerability/MAL-..."]
+    },
+    {
+      "rule": "vulnerable-dependency",
+      "severity": "high",
+      "title": "undici@7.28.0 has 2 known vulnerabilities",
+      "detail": "GHSA-...: ...",
+      "line": null,
+      "package": { "ecosystem": "npm", "name": "undici", "version": "7.28.0" },
+      "remediation": "Upgrade to 7.29.0 or later.",
+      "references": ["https://osv.dev/vulnerability/GHSA-..."]
+    }
+  ],
+  "checks": { "vulnerabilities": { "status": "complete" } },
+  "checked_at": "2026-11-30T13:40:12.512Z"
+}
+```
+
+## Response
+
+| Field | Type | Description |
+|---|---|---|
+| `lockfile` | object | `filename`, `ecosystem` and `packages` (distinct package versions found) |
+| `summary` | object | Count of findings per severity, plus `total` |
+| `findings` | array | All findings, sorted by severity. Same fields as a [repository scan finding](/api-reference/scan-a-repository#finding), without `category` and `path` |
+| `checks.vulnerabilities` | object | `status` of `complete`, `partial` or `skipped`, and a `reason` when it is not `complete` |
+| `checked_at` | string | ISO 8601 timestamp |
+
+In a `requirements.txt`, only exact pins (`==`) can be checked. Other lines are counted in `packages` but make the check `partial` and add an `unpinned-dependencies` finding. `line` is set for findings in a `requirements.txt` and `null` for lockfiles.
+
+## Rules
+
+| Rule | Severity | Meaning |
+|---|---|---|
+| `known-malicious` | critical | The package version is listed as malware in OSV |
+| `vulnerable-dependency` | highest advisory severity | The package version has known vulnerabilities. Advisories without a severity count as medium |
+| `dependency-from-url` | medium | Installed from git or a URL instead of the registry |
+| `insecure-registry-url` | medium | The lockfile downloads packages over plain `http://` |
+| `unpinned-dependencies` | low | A requirements file does not pin exact versions |
+
+To check a single package in more depth, including install scripts, typosquatting, maintainers and release history, use [Check a package](/api-reference/check-a-package).
+
+## Errors
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `invalid_json` | JSON body is not valid JSON |
+| 400 | `invalid_request` | No `?filename=`, or the JSON body lacks `filename` or `content` |
+| 400 | `unsupported_lockfile` | The file name is not one of the supported files |
+| 400 | `invalid_lockfile` | The file is empty or no packages could be read from it |
+| 413 | `payload_too_large` | Body exceeds 5 MB |
+| 429 | `rate_limited` | See [Rate limits](/getting-started/rate-limits) |
+
+Rejected requests are not charged.

@@ -83,7 +83,8 @@
             "group": "Packages",
             "pages": [
               "api-reference/check-a-package",
-              "api-reference/check-multiple-packages"
+              "api-reference/check-multiple-packages",
+              "api-reference/scan-a-lockfile"
             ]
           },
           {

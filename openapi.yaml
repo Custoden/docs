@@ -84,6 +84,43 @@ paths:
         '413': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
+  /v1/packages/lockfile:
+    post:
+      operationId: scanLockfile
+      summary: Scan a lockfile
+      description: Costs 5 rate limit units. Body up to 5 MB. Send the file as the raw body with `?filename=`, or as JSON.
+      parameters:
+        - name: filename
+          in: query
+          required: false
+          description: Required for a raw body. One of package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, yarn.lock, poetry.lock, uv.lock or requirements.txt (requirements-*.txt is also accepted).
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: { type: string, description: Lockfile contents }
+          application/json:
+            schema:
+              type: object
+              required: [filename, content]
+              properties:
+                filename: { type: string }
+                content: { type: string }
+      responses:
+        '200':
+          description: Lockfile report
+          headers:
+            RateLimit-Limit: { $ref: '#/components/headers/RateLimit-Limit' }
+            RateLimit-Remaining: { $ref: '#/components/headers/RateLimit-Remaining' }
+            RateLimit-Reset: { $ref: '#/components/headers/RateLimit-Reset' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LockfileReport' }
+        '400': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
   /v1/github/workflows/analyze:
     post:
       operationId: analyzeWorkflow
@@ -470,6 +507,42 @@ components:
             version: { type: [string, 'null'] }
         remediation: { type: string }
         references: { type: array, items: { type: string, format: uri } }
+
+    LockfileReport:
+      type: object
+      required: [lockfile, summary, findings, checks, checked_at]
+      properties:
+        lockfile:
+          type: object
+          properties:
+            filename: { type: string }
+            ecosystem: { type: string, enum: [npm, pypi] }
+            packages: { type: integer, description: Distinct package versions found }
+        summary: { $ref: '#/components/schemas/SeveritySummary' }
+        findings:
+          type: array
+          items:
+            type: object
+            required: [rule, severity, title, detail, line]
+            properties:
+              rule: { type: string, enum: [known-malicious, vulnerable-dependency, dependency-from-url, insecure-registry-url, unpinned-dependencies] }
+              severity: { $ref: '#/components/schemas/Severity' }
+              title: { type: string }
+              detail: { type: string }
+              line: { type: [integer, 'null'], description: Set for requirements files }
+              package:
+                type: object
+                properties:
+                  ecosystem: { type: string, enum: [npm, pypi] }
+                  name: { type: string }
+                  version: { type: [string, 'null'] }
+              remediation: { type: string }
+              references: { type: array, items: { type: string, format: uri } }
+        checks:
+          type: object
+          properties:
+            vulnerabilities: { $ref: '#/components/schemas/RepoCheck' }
+        checked_at: { type: string, format: date-time }
 
     RepoScanReport:
       type: object
