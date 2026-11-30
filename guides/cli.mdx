@@ -16,6 +16,7 @@ npx custoden check express lodash@4.17.21 requests==2.32.3
 | `custoden check <package...>` | [Check multiple packages](/api-reference/check-multiple-packages) |
 | `custoden install <package...>` | [Check multiple packages](/api-reference/check-multiple-packages), then your package manager |
 | `custoden scan [dir]` | Packages, [Analyze a workflow](/api-reference/analyze-a-workflow) and [Analyze CI files](/api-reference/analyze-ci-files) for a local project |
+| `custoden lockfile [file...]` | [Scan a lockfile](/api-reference/scan-a-lockfile) |
 | `custoden workflow [file...]` | [Analyze a workflow](/api-reference/analyze-a-workflow) |
 | `custoden repo <owner/repo>` | [Scan a repository](/api-reference/scan-a-repository) |
 | `custoden runs <owner/repo>` | [Scan recent runs](/api-reference/scan-recent-runs) |
@@ -45,9 +46,35 @@ The package manager is detected from the nearest lockfile (npm, pnpm, Yarn, Bun,
 | `--only packages,workflows,files` | Limit what is checked |
 | `--max-packages <n>` | Most packages to check (default 50) |
 
-<Tip>
-  Run `npx custoden scan --changed` in a pre-commit hook to check new dependencies and workflow changes before they are committed.
-</Tip>
+## Check a whole lockfile
+
+`custoden lockfile` sends each lockfile in the project (or the files you name) to [Scan a lockfile](/api-reference/scan-a-lockfile), which checks every package, including transitive dependencies, for known malware and vulnerabilities. It costs 5 units per file instead of 1 per package. Unlike `scan`, it sends the whole file, including any registry URLs in it.
+
+```bash
+npx custoden lockfile
+npx custoden lockfile poetry.lock
+```
+
+## Pre-commit hooks
+
+With [pre-commit](https://pre-commit.com), add the hook to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Custoden/cli
+    rev: v0.2.0
+    hooks:
+      - id: custoden
+```
+
+With Husky or another hook manager, run the same command:
+
+```bash
+# .husky/pre-commit
+npx custoden scan --changed
+```
+
+The hook checks new and updated dependencies, workflows and CI files, and blocks the commit when something is at or above the thresholds below.
 
 ## Exit codes
 
