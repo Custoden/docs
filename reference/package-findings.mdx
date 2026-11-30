@@ -14,7 +14,7 @@ Every finding has a stable `id`. Severities shown are defaults; some change with
 | `campaign-indicator` | critical | A file that runs on install contains an indicator from a [tracked campaign](/reference/threat-intelligence) |
 | `campaign-reference` | high | A campaign indicator appears in a file that does not run on install |
 
-## Install-time and startup code
+## Code in the package
 
 These come from scanning the published artifact. See [Artifact](/api-reference/check-a-package#artifact).
 
@@ -37,6 +37,17 @@ These come from scanning the published artifact. See [Artifact](/api-reference/c
 | `remote-shell` | high | Pipes a downloaded script into a shell or interpreter |
 | `cloud-metadata` | medium | Queries the cloud instance metadata service |
 | `bare-ip-request` | medium | Sends requests to a hardcoded public IP address |
+| `wallet-hijack` | critical | npm only. Replaces `fetch`, `XMLHttpRequest` or wallet calls and recognizes cryptocurrency addresses, the way browser wallet drainers swap the recipient of a payment |
+
+## Release history
+
+npm only. These compare the checked version with the versions published before it.
+
+| ID | Severity | Meaning |
+|---|---|---|
+| `release-history-break` | low to high | The version differs from the one before it in several ways that often come with a compromised release, such as a new publisher or publisher email, no provenance or trusted publishing where the previous version had it, no link to a source commit, a different repository, or a much larger size. The `detail` lists what changed. Higher when more changed or the version runs install scripts |
+| `install-script-added` | high | The version adds an install script to a package whose earlier versions never ran code on install |
+| `new-dependency-install-script` | high | The version adds a dependency that no earlier version had, and that dependency runs code on install. The `detail` says when the dependency was first published if that was recent |
 
 ## Reputation
 
