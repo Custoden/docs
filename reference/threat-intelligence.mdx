@@ -3,20 +3,21 @@ title: "Threat intelligence"
 description: "Beyond advisory lookups, the API matches packages and workflows against techniques from published research on recent supply chain campaigns."
 ---
 
-Indicators are literal strings, such as file names, hosts and IP addresses, that do not appear in legitimate code. Behavior rules cover the techniques campaigns share, so new variants are caught even when the indicators change.
+Indicators are literal strings, such as file names, hosts and IP addresses, published in the research below. Strings that legitimate code also uses only count together with the rest of the campaign's behavior. Behavior rules cover the techniques campaigns share, so new variants are caught even when the indicators change.
 
 ## Tracked campaigns
 
 | Campaign | First seen | How it shipped | What we detect |
 |---|---|---|---|
-| Shai-Hulud | Sep 2025 | Self-spreading npm worm. Ran TruffleHog on install, pushed `shai-hulud-workflow.yml` to every reachable repository | Workflow file name, `toJSON(secrets)`, webhook.site collector, secret scanner downloads |
+| Shai-Hulud | Sep 2025 | Self-spreading npm worm. Ran TruffleHog on install, pushed `shai-hulud-workflow.yml` to repositories it could access | Workflow file name, `toJSON(secrets)`, webhook.site collector, secret scanner downloads |
 | Shai-Hulud 2.0 | Nov 2025 | `preinstall` dropper installed Bun to run an obfuscated stealer, registered a self-hosted runner named `SHA1HULUD`, added a discussion-triggered backdoor | `setup_bun.js`, `bun_environment.js`, Bun downloads, self-hosted runners on discussion triggers |
-| Shai-Hulud keyv wave | Aug 2026 | Compromised maintainer published `preinstall: node setup.mjs` droppers, planted autostart hooks for Claude Code and VS Code | `Math_Symbol.js`, writes to `.claude/settings.json` and `.vscode/tasks.json` |
-| Miasma (PyPI) | Jun 2026 | Wheels with `*-setup.pth` files that run on every Python startup, plus typosquats of Flask, Requests and NumPy | `.pth` files with network or process code, `sitecustomize.py`, `.bun_ran` |
-| s1ngularity (Nx) | Aug 2025 | Malicious Nx releases drove local AI coding CLIs with permission-bypass flags to inventory secrets | AI CLI permission bypass flags, `s1ngularity-repository`, `/tmp/inventory.txt` |
-| GhostAction | Sep 2025 | Stolen maintainer tokens used to commit fake "security" workflows that POST secrets, later every credential in git history | Collector hosts and IPs, `Prepare Cache Busting`, many secrets posted in one request, history harvesting |
-| tj-actions | Mar 2025 | Release tags moved to a commit that dumped runner memory and printed secrets double base64 encoded in public logs | Malicious commit SHA, `memdump.py`, `Runner.Worker` memory reads, double base64 |
-| wfx-loot | Nov 2026 | Hijacked accounts pushed a CI secret stealer into repositories they could write to: injected workflow steps, a `postinstall` hook running a hidden `.ci-*.sh` script, or throwaway `build-audit-*.yml` workflows. Forged required status checks and deleted the run afterwards | Collector IPs and payload variables, `toJSON(secrets)`, hidden install hook scripts, environment dumps, workflow file and branch names in run history |
+| Shai-Hulud 2026 variants | May 2026 | Several 2026 waves of the worm, which TeamPCP open-sourced, describe their exfiltration repositories as "Shai-Hulud: Here We Go Again" | Repository description |
+| Shai-Hulud keyv wave | Aug 2026 | Compromised maintainer published `preinstall: node setup.mjs` droppers. The source repositories gained autostart hooks for Claude Code and VS Code | `Math_Symbol.js`, writes to `.claude/settings.json` and `.vscode/tasks.json` |
+| Hades (PyPI) and copycats | Jun 2026 | A maintainer account takeover shipped wheels with `*-setup.pth` files that run at Python startup. A separate account published typosquats of Flask, Requests and NumPy with the same loader | `.pth` files with network or process code, `sitecustomize.py`, `.bun_ran` |
+| s1ngularity (Nx) | Aug 2025 | Malicious Nx releases drove local AI coding CLIs with permission-bypass flags to list files likely to contain secrets | AI CLI permission bypass flags, `s1ngularity-repository`, `/tmp/inventory.txt` |
+| GhostAction | Sep 2025 | Stolen maintainer tokens used to commit fake "security" workflows that POST secrets, later credentials found in git history | Collector hosts and IPs, `Prepare Cache Busting`, many secrets posted in one request, history harvesting |
+| tj-actions | Mar 2025 | Release tags moved to a commit that dumped runner memory and printed secrets double base64 encoded in workflow logs, which are public in public repositories | Malicious commit SHA, the `memdump.py` download, `Runner.Worker` memory reads, double base64 |
+| wfx-loot | Nov 2026 | Hijacked accounts pushed a CI secret stealer into repositories they could write to: injected workflow steps, a `postinstall` hook running a hidden `.ci-*.sh` script, or throwaway `build-audit-*.yml` workflows. Forged required status checks, sent secrets to hardcoded IP addresses or later Telegram bots, and deleted the run afterwards | Collector IPs and payload variables, `toJSON(secrets)`, hidden install hook scripts, environment dumps, workflow file and branch names in run history |
 | prt-scan | Mar 2026 | Automated fork pull requests against `pull_request_target` workflows, with the payload in files that run during CI (`conftest.py`, `package.json` scripts, Makefiles, `setup.py`) | Log markers, checkout token extraction, environment dumps, temporary workflow injection, `prt-scan-*` branches in run history |
 | StegaBin | Feb 2026 | Typosquats with install scripts loading a payload disguised as `vendor/scrypt-js/version.js` | Payload path, C2 IP address |
 
@@ -37,7 +38,12 @@ The same handful of techniques shows up across campaigns. Each maps to a rule:
 
 ## Sources
 
+Machine-readable indicators with sources for these and other campaigns are in [Custoden/intel](https://github.com/Custoden/intel).
+
 * Wiz: [Shai-Hulud npm supply chain attack](https://www.wiz.io/blog/shai-hulud-npm-supply-chain-attack)
+* Endor Labs: [Shai-Hulud](https://www.endorlabs.com/learn/npm-malware-outbreak-tinycolor-and-crowdstrike-packages-compromised)
+* ReversingLabs: [Shai-Hulud worm](https://www.reversinglabs.com/blog/shai-hulud-worm-npm)
+* JFrog: [Shai-Hulud: Here We Go Again](https://research.jfrog.com/post/shai-hulud-here-we-go-again/), [keyv and cacheable wave](https://research.jfrog.com/post/shai-hulud-is-back-august/)
 * GitGuardian: [Shai-Hulud](https://blog.gitguardian.com/shai-hulud-a-persistent-secret-leaking-campaign/), [GhostAction](https://blog.gitguardian.com/ghostaction-campaign-3-325-secrets-stolen/), [GhostAction returns](https://blog.gitguardian.com/ghostaction-github-actions-supply-chain-attack-returns/)
 * Datadog Security Labs: [Shai-Hulud 2.0](https://securitylabs.datadoghq.com/articles/shai-hulud-2.0-npm-worm/)
 * Sumo Logic: [Detecting Sha1-Hulud](https://www.sumologic.com/blog/detect-sha1-hulud)
@@ -45,8 +51,7 @@ The same handful of techniques shows up across campaigns. Each maps to a rule:
 * OX Security: [wfx-loot](https://www.ox.security/blog/thousands-of-github-accounts-hijacked-with-wfx-loot-ci-secret-stealing-malware-via-github-actions-npm/)
 * Wiz: [prt-scan](https://www.wiz.io/blog/six-accounts-one-actor-inside-the-prt-scan-supply-chain-campaign)
 * SafeDep: [prt-scan](https://safedep.io/blog/prt-scan-github-actions-exfiltration-campaign)
-* Socket: [keyv and cacheable compromise](https://socket.dev/blog/popular-npm-packages-in-the-keyv-and-cacheable-namespaces-compromised-in-active-supply-chain), [Miasma PyPI wave](https://socket.dev/blog/shai-hulud-descends-to-hades-miasma-pypi-wave), [StegaBin](https://socket.dev/blog/stegabin-26-malicious-npm-packages-use-pastebin-steganography)
-* Aikido: [tensorlake compromise](https://www.aikido.dev/blog/tensorlake-npm-package-compromised)
+* Socket: [keyv and cacheable compromise](https://socket.dev/blog/popular-npm-packages-in-the-keyv-and-cacheable-namespaces-compromised-in-active-supply-chain), [Hades PyPI wave](https://socket.dev/blog/shai-hulud-descends-to-hades-miasma-pypi-wave), [StegaBin](https://socket.dev/blog/stegabin-26-malicious-npm-packages-use-pastebin-steganography)
 * GitLab: [Shai-Hulud copycat targets Python developers](https://about.gitlab.com/blog/shai-hulud-copycat-campaign-targets-python-developers/)
 * StepSecurity: [Nx compromise](https://www.stepsecurity.io/blog/supply-chain-security-alert-popular-nx-build-system-package-compromised-with-data-stealing-malware), [tj-actions/changed-files](https://www.stepsecurity.io/blog/harden-runner-detection-tj-actions-changed-files-action-is-compromised)
 * Snyk: [Weaponizing AI coding agents in Nx](https://snyk.io/blog/weaponizing-ai-coding-agents-for-malware-in-the-nx-malicious-package/)
