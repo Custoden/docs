@@ -23,7 +23,7 @@ curl https://api.custoden.com/v1/packages/npm/expres
 
 The full specification is in [`openapi.yaml`](openapi.yaml).
 
-The API is also available through the [GitHub Action](https://github.com/Custoden/action) and the [MCP server](https://github.com/Custoden/mcp) for AI coding agents.
+The API is also available through the [GitHub Action](https://github.com/Custoden/action) and the [MCP server](https://github.com/Custoden/mcp) for AI coding agents, and the [CLI](https://github.com/Custoden/cli).
 
 ## Structure
 

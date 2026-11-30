@@ -1,0 +1,64 @@
+---
+title: "CLI"
+description: "Check packages before installing them, and scan local projects, workflows and public repositories from your terminal."
+---
+
+The [Custoden CLI](https://github.com/Custoden/cli) calls this API from your terminal. It needs Node.js 20 or later, and no account or API key.
+
+```bash
+npx custoden check express lodash@4.17.21 requests==2.32.3
+```
+
+## Commands
+
+| Command | Endpoint |
+|---|---|
+| `custoden check <package...>` | [Check multiple packages](/api-reference/check-multiple-packages) |
+| `custoden install <package...>` | [Check multiple packages](/api-reference/check-multiple-packages), then your package manager |
+| `custoden scan [dir]` | Packages, [Analyze a workflow](/api-reference/analyze-a-workflow) and [Analyze CI files](/api-reference/analyze-ci-files) for a local project |
+| `custoden workflow [file...]` | [Analyze a workflow](/api-reference/analyze-a-workflow) |
+| `custoden repo <owner/repo>` | [Scan a repository](/api-reference/scan-a-repository) |
+| `custoden runs <owner/repo>` | [Scan recent runs](/api-reference/scan-recent-runs) |
+
+Packages are npm by default. Use `pypi:name`, `name==1.2.3` or `--pypi` for PyPI.
+
+## Install packages safely
+
+`custoden install` checks each package first. If one is malicious, suspicious or does not exist, nothing is installed. Otherwise it installs the exact versions that were checked, so a release published in between cannot slip in.
+
+```bash
+npx custoden install axios
+npx custoden install -D vitest -- --ignore-scripts
+```
+
+The package manager is detected from the nearest lockfile (npm, pnpm, Yarn, Bun, pip, uv or Poetry), or set with `--pm`.
+
+## Scan a project
+
+`custoden scan` reads lockfiles and manifests locally and sends only package names and versions. Workflows and CI files (package manifests, build and test setup, Makefiles, shell scripts) are sent for analysis.
+
+| Option | Effect |
+|---|---|
+| (default) | Direct dependencies, at their locked versions |
+| `--changed` | Only what changed since `--base` (default `HEAD`), including uncommitted files |
+| `--all` | Every locked package, including transitive dependencies |
+| `--only packages,workflows,files` | Limit what is checked |
+| `--max-packages <n>` | Most packages to check (default 50) |
+
+<Tip>
+  Run `npx custoden scan --changed` in a pre-commit hook to check new dependencies and workflow changes before they are committed.
+</Tip>
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Nothing at or above the thresholds |
+| `1` | A package or finding at or above the thresholds |
+| `2` | Usage error, or the check could not complete |
+
+`--fail-on` sets the package threshold (`malicious`, `suspicious`, `review`, `never`; default `suspicious`). `--fail-on-severity` sets the threshold for findings (`critical`, `high`, `medium`, `low`, `never`; default `high`). `--json` prints the API results.
+
+## Rate limits
+
+The CLI shares the API's [rate limits](/getting-started/rate-limits) for your IP address. When it reaches the per-minute limit, it waits and continues. For pull requests, the [GitHub Action](/guides/github-action) is a better fit.

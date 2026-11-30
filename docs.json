@@ -69,6 +69,7 @@
             "pages": [
               "guides/github-action",
               "guides/mcp-server",
+              "guides/cli",
               "guides/block-risky-packages-in-ci",
               "guides/scan-workflows-on-pull-requests"
             ]
