@@ -37,8 +37,10 @@ Rules returned by [Analyze a workflow](/api-reference/analyze-a-workflow), [Scan
 
 | Rule | Severity | Detects |
 |---|---|---|
-| `untrusted-checkout` | critical | Pull request code checked out in a `pull_request_target` or `workflow_run` workflow |
-| `script-injection` | critical or high | Attacker-controlled values such as issue titles or branch names interpolated into `run` or `github-script`. Critical under privileged triggers |
+| `untrusted-checkout` | critical, high or medium | Pull request code checked out in a `pull_request_target`, `workflow_run` or `issue_comment` workflow, with `actions/checkout` or in a script (`gh pr checkout`, `git fetch` of a pull request). Critical when a later step runs it, high when the job is limited to certain users or labels, medium when nothing in the job runs it yet |
+| `script-injection` | critical or high | Attacker-controlled values such as issue titles, comments or branch names interpolated into `run` or `github-script`, directly or after passing through step outputs, job outputs or `$GITHUB_ENV`. Critical under privileged triggers |
+| `env-injection` | critical | Attacker-controlled data, such as event text or artifact contents, written to `$GITHUB_ENV` or `$GITHUB_PATH` in a privileged workflow. A crafted value can set variables like `BASH_ENV` or change `PATH` for every later step |
+| `artifact-poisoning` | critical | A privileged workflow downloads an artifact from another run, which a pull request can control, and then executes files from it or runs build tools where it was extracted |
 | `self-hosted-runner` | high or medium | Self-hosted runner reachable from issues and discussions (high, the Shai-Hulud 2.0 backdoor) or from pull requests (medium) |
 | `credential-persistence` | high | Artifact upload that may include the token stored by `actions/checkout` |
 | `insecure-commands` | high | `ACTIONS_ALLOW_UNSECURE_COMMANDS` enabled |

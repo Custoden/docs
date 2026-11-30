@@ -41,6 +41,7 @@ These come from scanning the published artifact. See [Artifact](/api-reference/c
 | `install-script-mismatch` | high | npm only. The package's own `package.json` runs an install script that the registry listing does not show. npm runs the package's version, so tools that only read the registry miss it |
 | `gyp-command` | high | npm only. The native build configuration runs a shell or network command while the package installs |
 | `dns-exfiltration` | high | npm only. Install-time code puts host, user or environment data into DNS lookups, a way to send data out that most firewalls allow |
+| `command-shadowing` | high | Installs a command named like a common system tool, such as `python2`, `git` or `ssh`, that can take the place of the real one and read what is typed into it |
 | `xor-encoded-payload` | high or critical | npm only. Ships a script or executable hidden with simple XOR encoding. Critical when the package also ships a prebuilt native module that could decode and run it |
 
 ## Release history

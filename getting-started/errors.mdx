@@ -28,15 +28,18 @@ Errors use standard HTTP status codes and a consistent JSON body:
 | 400 | `invalid_package_name` | Name does not follow the registry's naming rules |
 | 400 | `invalid_version` | Version string is longer than 128 characters |
 | 400 | `invalid_json` | Request body is not valid JSON |
-| 400 | `invalid_request` | Body is missing required fields |
+| 400 | `invalid_request` | Body is missing required fields, or a version in a batch is longer than 128 characters |
 | 400 | `too_many_packages` | Batch contains more than 10 packages |
+| 400 | `too_many_files` | CI file request contains more than 10 files |
+| 400 | `unsupported_lockfile` | Lockfile name is not one of the [supported lockfiles](/api-reference/scan-a-lockfile) |
+| 400 | `invalid_lockfile` | Lockfile could not be read in the format its name implies |
 | 400 | `invalid_repository` | Owner or repository is not a valid GitHub name |
 | 400 | `invalid_limit` | `limit` is not an integer from 1 to 50 |
 | 404 | `package_not_found` | Package does not exist on the registry |
 | 404 | `version_not_found` | Package exists but the version does not. `details.latest_version` is included |
 | 404 | `repository_not_found` | GitHub repository does not exist or is private |
 | 404 | `not_found` | Unknown endpoint |
-| 413 | `payload_too_large` | Body exceeds 64 KB (batch) or 256 KB (workflow) |
+| 413 | `payload_too_large` | Body exceeds 64 KB (batch), 256 KB (workflow or CI files) or 5 MB (lockfile) |
 | 422 | `repository_too_large` | Repository is too large for a quick scan |
 | 422 | `invalid_workflow` | Body is not valid YAML or has no `jobs` map. `details.line` and `details.column` point to the parse error |
 | 429 | `rate_limited` | See [Rate limits](/getting-started/rate-limits) |

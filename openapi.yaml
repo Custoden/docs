@@ -241,13 +241,13 @@ paths:
 components:
   headers:
     RateLimit-Limit:
-      description: Units allowed in the current minute
+      description: Units allowed in the current minute. On repository scans, scans allowed in the current hour
       schema: { type: integer }
     RateLimit-Remaining:
-      description: Units left in the current minute
+      description: Units left in the current minute. On repository scans, scans left in the current hour
       schema: { type: integer }
     RateLimit-Reset:
-      description: Seconds until the minute window resets
+      description: Seconds until the current window resets
       schema: { type: integer }
 
   responses:

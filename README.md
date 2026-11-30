@@ -5,7 +5,7 @@
 
 # Custoden API documentation
 
-Source for the documentation of the [Custoden API](https://docs.custoden.com): a free, keyless API for checking npm and PyPI packages and GitHub Actions workflows for supply chain attacks.
+Source for the documentation of the [Custoden API](https://docs.custoden.com): a free, keyless API for checking npm and PyPI packages, lockfiles, GitHub Actions workflows and repositories for supply chain attacks.
 
 ```bash
 curl https://api.custoden.com/v1/packages/npm/expres
@@ -17,7 +17,9 @@ curl https://api.custoden.com/v1/packages/npm/expres
 |---|---|
 | `GET /v1/packages/{ecosystem}/{name}` | Malware, install-time code, typosquatting and known vulnerabilities for one package |
 | `POST /v1/packages/check` | Up to 10 packages in one request |
+| `POST /v1/packages/lockfile` | Known malware and vulnerabilities in every package of a lockfile |
 | `POST /v1/github/workflows/analyze` | Secret theft, script injection, risky actions and permission issues in a workflow |
+| `POST /v1/github/files/analyze` | Credential theft hidden in files that run during CI, such as package scripts and test setup |
 | `GET /v1/github/repos/{owner}/{repo}/runs` | Workflows that actually ran, including ones later reverted or force-pushed away |
 | `GET /v1/github/repos/{owner}/{repo}/scan` | Dependencies, workflows and CI files of a public repository in one request |
 
