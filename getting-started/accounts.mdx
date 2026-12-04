@@ -3,17 +3,15 @@ title: "Accounts and API keys"
 description: "A free account removes the rate limits. Connect once and it never expires."
 ---
 
-Everything works without an account. Without one, the API is [rate limited](/getting-started/rate-limits) per IP address. With a free account, requests from your tools have no rate limits, and your [dashboard](https://custoden.com/dashboard) shows what you scanned.
+Without an account, the API is [rate limited](/getting-started/rate-limits) per IP address. A free account removes the limits and gives you a [dashboard](https://custoden.com/dashboard) of what you scanned.
 
 ## Create an account
 
-Go to [custoden.com/login](https://custoden.com/login) and enter your email address. Custoden emails you a 6-digit code. There is no password and no setup. A short human check runs on the sign-in page.
-
-You usually do not need to visit the site first: connecting a tool (below) opens the same sign-in when you are not signed in yet.
+Sign in at [custoden.com/login](https://custoden.com/login) with a code sent to your email. Connecting a tool also asks you to sign in if needed.
 
 ## Connect your tools
 
-Connections do not expire, so you only do this once per device.
+Connections do not expire.
 
 <Tabs>
   <Tab title="CLI and MCP server">
@@ -21,12 +19,12 @@ Connections do not expire, so you only do this once per device.
     npx custoden login
     ```
 
-    This opens custoden.com. Sign in, check that the code matches the one in your terminal, and approve. The key is saved in `~/.config/custoden/credentials.json` (`$XDG_CONFIG_HOME/custoden` if set, `%APPDATA%\custoden` on Windows), readable only by you.
+    Approve the code on the page that opens. The key is saved in `~/.config/custoden/credentials.json` (`$XDG_CONFIG_HOME/custoden` if set, `%APPDATA%\custoden` on Windows), readable only by you.
 
-    The [MCP server](/guides/mcp-server) reads the same file, so your AI agents are signed in too, without a restart or configuration. `npx custoden whoami` shows the account in use and `npx custoden logout` disconnects the device.
+    The [MCP server](/guides/mcp-server) uses the same file. `npx custoden whoami` shows the account and `npx custoden logout` disconnects.
   </Tab>
   <Tab title="Browser extension">
-    Open the Custoden: Anti-Phishing menu and choose **Sign in**. It opens custoden.com, where you sign in and approve the browser. The menu finishes by itself once you approve.
+    Choose **Sign in** in the Custoden: Anti-Phishing menu and approve the code on the page that opens.
   </Tab>
   <Tab title="GitHub Action">
     Create an API key on your [dashboard](https://custoden.com/dashboard), save it as a repository or organization secret named `CUSTODEN_API_KEY`, and pass it to the action:
@@ -55,19 +53,19 @@ In CI and other places without a browser, set the `CUSTODEN_API_KEY` environment
 
 - No per-minute, per-day or repository scan limits, and no `RateLimit-*` headers.
 - Requests are subject to fair use. Keys are meant for you and your own projects. Usage far beyond normal can be slowed down: the API then returns `429` with `details.scope: "fair_use"` and a `Retry-After` header.
-- A key that is not valid or was revoked returns `401` with code `invalid_api_key`. It does not fall back to the free limits, so a mistake is never silent. Remove the header to use the free limits.
+- A key that is not valid or was revoked returns `401` with code `invalid_api_key`. It does not fall back to the free limits.
 
 ## Dashboard
 
-Your [dashboard](https://custoden.com/dashboard) shows how many packages, repositories, workflows and CI files your tools checked and how many threats they found, per day for the last 30 days and per tool. It also lists every connected device and API key with when it was last used. From there you can create keys, disconnect anything, and delete your account.
+The [dashboard](https://custoden.com/dashboard) shows what your tools checked and the threats they found over the last 30 days. It lists your devices and API keys, where you can create keys, disconnect them and delete your account.
 
 ## Approving a connection safely
 
-Only approve a code that you started yourself, and check that it matches the code your tool shows. Custoden will never ask you to approve a connection or to read out a code. If someone asks you to, it is a scam.
+Only approve a code that matches the one your tool shows. Custoden will never ask you to approve a connection or read out a code.
 
 ## Keeping keys safe
 
-Treat an API key like a password. Store it in a secret manager or CI secret, never in code. If a key leaks, disconnect it on the dashboard. It stops working within a minute.
+Store keys in a secret manager or CI secret, never in code. If a key leaks, disconnect it on the dashboard. It stops working within a minute.
 
 ## Privacy
 
