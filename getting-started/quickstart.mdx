@@ -1,6 +1,6 @@
 ---
 title: "Quickstart"
-description: "No sign-up or API key is needed."
+description: "No sign-up or API key is needed to start."
 ---
 
 Every example below works as-is.
@@ -64,7 +64,7 @@ curl https://api.custoden.com/v1/github/repos/OWNER/REPO/runs
 
 ## Scan a repository
 
-Check a public repository's dependencies, workflows and CI files in one request (4 scans per hour):
+Check a public repository's dependencies, workflows and CI files in one request (6 scans per hour without an account):
 
 ```bash
 curl https://api.custoden.com/v1/github/repos/OWNER/REPO/scan
@@ -92,8 +92,18 @@ for finding in report["findings"]:
     print(finding["severity"], finding["title"])
 ```
 
+## Remove the rate limits
+
+Without a key, requests are [rate limited](/getting-started/rate-limits) per IP address. A [free account](/getting-started/accounts) removes the limits: create an API key on your [dashboard](https://custoden.com/dashboard) and send it as a bearer token.
+
+```bash
+curl https://api.custoden.com/v1/packages/npm/lodash \
+  -H "Authorization: Bearer $CUSTODEN_API_KEY"
+```
+
 ## Next steps
 
+* [Accounts and API keys](/getting-started/accounts)
 * [Rate limits](/getting-started/rate-limits)
 * [Errors](/getting-started/errors)
 * [Block risky packages in CI](/guides/block-risky-packages-in-ci)

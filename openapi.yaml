@@ -2,12 +2,14 @@ openapi: 3.1.0
 info:
   title: Custoden API
   version: v1
-  description: Free, keyless API for checking open-source packages, GitHub Actions workflows and public repositories.
+  description: Free API for checking open-source packages, GitHub Actions workflows and public repositories. No key is needed. An optional API key from a free account removes the rate limits.
   contact:
     url: https://github.com/Custoden/docs
 servers:
   - url: https://api.custoden.com
-security: []
+security:
+  - {}
+  - apiKey: []
 
 paths:
   /v1/packages/{ecosystem}/{name}:
@@ -41,6 +43,7 @@ paths:
               schema: { $ref: '#/components/schemas/PackageReport' }
         '400': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '502': { $ref: '#/components/responses/Error' }
 
@@ -82,6 +85,7 @@ paths:
                         error: { $ref: '#/components/schemas/ErrorBody' }
         '400': { $ref: '#/components/responses/Error' }
         '413': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /v1/packages/lockfile:
@@ -119,6 +123,7 @@ paths:
               schema: { $ref: '#/components/schemas/LockfileReport' }
         '400': { $ref: '#/components/responses/Error' }
         '413': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /v1/github/workflows/analyze:
@@ -146,6 +151,7 @@ paths:
         '400': { $ref: '#/components/responses/Error' }
         '413': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /v1/github/files/analyze:
@@ -179,6 +185,7 @@ paths:
               schema: { $ref: '#/components/schemas/FilesReport' }
         '400': { $ref: '#/components/responses/Error' }
         '413': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /v1/github/repos/{owner}/{repo}/runs:
@@ -207,6 +214,7 @@ paths:
               schema: { $ref: '#/components/schemas/RunsReport' }
         '400': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '502': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
@@ -215,7 +223,7 @@ paths:
     get:
       operationId: scanRepository
       summary: Scan a repository
-      description: Dependencies, workflows and CI files of a public repository. Limited to 4 scans per hour and 20 per day. Cached results are free.
+      description: Dependencies, workflows and CI files of a public repository. Without an API key, limited to 6 scans per hour and 30 per day. Cached results are free.
       parameters:
         - name: owner
           in: path
@@ -234,20 +242,27 @@ paths:
         '400': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '502': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
 
 components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: Optional. An API key (`cst_...`) from https://custoden.com/dashboard, or the key saved by `npx custoden login`. Requests with a key have no rate limits. See https://docs.custoden.com/getting-started/accounts
+
   headers:
     RateLimit-Limit:
-      description: Units allowed in the current minute. On repository scans, scans allowed in the current hour
+      description: Units allowed in the current minute. On repository scans, scans allowed in the current hour. Not sent on requests with an API key
       schema: { type: integer }
     RateLimit-Remaining:
-      description: Units left in the current minute. On repository scans, scans left in the current hour
+      description: Units left in the current minute. On repository scans, scans left in the current hour. Not sent on requests with an API key
       schema: { type: integer }
     RateLimit-Reset:
-      description: Seconds until the current window resets
+      description: Seconds until the current window resets. Not sent on requests with an API key
       schema: { type: integer }
 
   responses:
@@ -256,8 +271,13 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
+    InvalidApiKey:
+      description: The API key is not valid or was revoked (`invalid_api_key`). Requests without a key are never rejected with 401
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
     RateLimited:
-      description: Rate limit exceeded
+      description: Rate limit exceeded, or the fair use limit for requests with an API key (`details.scope` is `fair_use`)
       headers:
         Retry-After: { schema: { type: integer } }
       content:

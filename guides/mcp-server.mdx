@@ -9,7 +9,7 @@ AI assistants sometimes suggest packages that do not exist, and attackers regist
 
 ## Install
 
-Requires Node.js 20 or later. No account or API key.
+Requires Node.js 20 or later. No account or API key is needed.
 
 <Tabs>
   <Tab title="Cursor">
@@ -73,4 +73,12 @@ Before adding or installing an npm or PyPI package, check it with the custoden c
 
 ## Rate limits
 
-The tools share the API's [rate limits](/getting-started/rate-limits) for your IP address. When a limit is reached, the tool returns the error with the seconds to wait.
+Without an account, the tools share the API's [rate limits](/getting-started/rate-limits) for your IP address. When a limit is reached, the tool returns the error with the seconds to wait, and tells the agent how to remove the limits.
+
+To remove them, run this once in a terminal:
+
+```bash
+npx custoden login
+```
+
+It opens custoden.com, where you sign in with an email code and approve the connection. The MCP server picks up the sign-in automatically, without a restart or configuration, and it does not expire. Where you cannot run the CLI, set `CUSTODEN_API_KEY` in the server's `env` to a key from your [dashboard](https://custoden.com/dashboard). See [Accounts and API keys](/getting-started/accounts).

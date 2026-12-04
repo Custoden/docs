@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Custoden/action@v0.3.1
+      - uses: Custoden/action@v0.4.0
   test:
     needs: custoden
     runs-on: ubuntu-latest
@@ -56,7 +56,7 @@ jobs:
   guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: Custoden/action@v0.3.1
+      - uses: Custoden/action@v0.4.0
         with:
           cancel-runs: true
           comment: true
@@ -85,6 +85,18 @@ A pull request can delete the gate from `ci.yml`, but not the guard. The guard r
 Cancelling is a race: a run that starts at the same moment as the guard can execute its first steps before it is stopped. Payloads that collect for a while before sending are usually stopped in time. Rotate any secret a cancelled run could read.
 
 Someone with write access can also push straight to a branch. Protect your default branch, require pull requests, and keep deployment secrets in environments with required reviewers. Do not rely on required status checks alone: wfx-loot posted forged `success` statuses for the check names repositories required.
+
+## Remove rate limits
+
+Without an API key, the action uses the free [rate limits](/getting-started/rate-limits), which runners sharing IP addresses can reach. Create an API key on your [dashboard](https://custoden.com/dashboard), save it as a secret named `CUSTODEN_API_KEY`, and pass it in:
+
+```yaml
+- uses: Custoden/action@v0.4.0
+  with:
+    api-key: ${{ secrets.CUSTODEN_API_KEY }}
+```
+
+Pull requests from forks do not receive secrets, so those runs use the free limits. See [Accounts and API keys](/getting-started/accounts).
 
 ## Inputs and outputs
 

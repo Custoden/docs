@@ -5,7 +5,7 @@
 
 # Custoden API documentation
 
-Source for the documentation of the [Custoden API](https://docs.custoden.com): a free, keyless API for checking npm and PyPI packages, lockfiles, GitHub Actions workflows and repositories for supply chain attacks.
+Source for the documentation of the [Custoden API](https://docs.custoden.com): a free API (no key needed) for checking npm and PyPI packages, lockfiles, GitHub Actions workflows and repositories for supply chain attacks.
 
 ```bash
 curl https://api.custoden.com/v1/packages/npm/expres

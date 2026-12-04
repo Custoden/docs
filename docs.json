@@ -51,6 +51,7 @@
             "pages": [
               "introduction",
               "getting-started/quickstart",
+              "getting-started/accounts",
               "getting-started/rate-limits",
               "getting-started/errors"
             ]

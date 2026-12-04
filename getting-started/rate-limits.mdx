@@ -1,14 +1,14 @@
 ---
 title: "Rate limits"
-description: "The API is free and keyless, so limits are deliberately low."
+description: "Limits for requests without an account. A free account removes them."
 ---
 
-They apply per client IP address and are counted in units.
+Requests without an API key are limited per client IP address and counted in units. Requests with a key from a [free account](/getting-started/accounts) have no rate limits.
 
 | Window | Units |
 |---|---|
-| Per minute | 20 |
-| Per day | 300 |
+| Per minute | 30 |
+| Per day | 500 |
 
 ## Cost per request
 
@@ -29,8 +29,8 @@ Requests rejected for invalid input are not charged.
 
 | Window | Scans |
 |---|---|
-| Per hour | 4 |
-| Per day | 20 |
+| Per hour | 6 |
+| Per day | 30 |
 
 Cached results (the same repository within 10 minutes) are free, and so are requests that fail because the repository was not found or GitHub was unavailable. On this endpoint the `RateLimit-*` headers describe the hourly scan limit, and `details.scope` in a `429` is `hour` or `day`.
 
@@ -51,7 +51,7 @@ The API returns `429 Too Many Requests` with a `Retry-After` header in seconds:
 ```http
 HTTP/1.1 429 Too Many Requests
 Retry-After: 42
-RateLimit-Limit: 20
+RateLimit-Limit: 30
 RateLimit-Remaining: 0
 RateLimit-Reset: 42
 ```
@@ -60,7 +60,7 @@ RateLimit-Reset: 42
 {
   "error": {
     "code": "rate_limited",
-    "message": "Rate limit exceeded (20 requests per minute). Retry in 42 seconds.",
+    "message": "Rate limit exceeded (30 requests per minute). Retry in 42 seconds.",
     "details": { "scope": "minute", "retry_after": 42 }
   },
   "request_id": "0b9d6a3e-1f0e-4c51-9a8e-2f4f8f0c6d11"
@@ -68,6 +68,10 @@ RateLimit-Reset: 42
 ```
 
 `details.scope` is `minute` or `day`.
+
+## With an API key
+
+Requests with a valid key skip these limits and do not include `RateLimit-*` headers. They are subject to fair use: usage far beyond normal can get a `429` with `details.scope: "fair_use"` and a `Retry-After` header. See [Accounts and API keys](/getting-started/accounts).
 
 ## Temporary unavailability
 
@@ -79,4 +83,4 @@ Package responses include `Cache-Control: public, max-age=300`, so you can cache
 
 ## Shared IP addresses
 
-CI runners and corporate networks often share an outbound IP. If you hit the daily limit from shared infrastructure, batch your package checks and cache results, or [open an issue](https://github.com/Custoden/docs/issues) to discuss higher limits.
+CI runners and corporate networks often share an outbound IP. If you hit the daily limit from shared infrastructure, use an API key from a [free account](/getting-started/accounts), which removes the limits.

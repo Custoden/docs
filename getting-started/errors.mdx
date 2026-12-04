@@ -35,6 +35,7 @@ Errors use standard HTTP status codes and a consistent JSON body:
 | 400 | `invalid_lockfile` | Lockfile could not be read in the format its name implies |
 | 400 | `invalid_repository` | Owner or repository is not a valid GitHub name |
 | 400 | `invalid_limit` | `limit` is not an integer from 1 to 50 |
+| 401 | `invalid_api_key` | The `Authorization` header holds a key that is not valid or was revoked. See [Accounts and API keys](/getting-started/accounts) |
 | 404 | `package_not_found` | Package does not exist on the registry |
 | 404 | `version_not_found` | Package exists but the version does not. `details.latest_version` is included |
 | 404 | `repository_not_found` | GitHub repository does not exist or is private |
@@ -42,7 +43,7 @@ Errors use standard HTTP status codes and a consistent JSON body:
 | 413 | `payload_too_large` | Body exceeds 64 KB (batch), 256 KB (workflow or CI files) or 5 MB (lockfile) |
 | 422 | `repository_too_large` | Repository is too large for a quick scan |
 | 422 | `invalid_workflow` | Body is not valid YAML or has no `jobs` map. `details.line` and `details.column` point to the parse error |
-| 429 | `rate_limited` | See [Rate limits](/getting-started/rate-limits) |
+| 429 | `rate_limited` | See [Rate limits](/getting-started/rate-limits). With an API key, `details.scope` is `fair_use` |
 | 502 | `upstream_unavailable` | npm, PyPI, OSV or GitHub did not respond. `details.source` names the service. Retry after a short delay |
 | 503 | `temporarily_unavailable` | The endpoint is briefly unavailable. `details.retry_after` is in seconds |
 | 500 | `internal_error` | Unexpected error |

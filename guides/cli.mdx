@@ -3,7 +3,7 @@ title: "CLI"
 description: "Check packages before installing them, and scan local projects, workflows and public repositories from your terminal."
 ---
 
-The [Custoden CLI](https://github.com/Custoden/cli) calls this API from your terminal. It needs Node.js 20 or later, and no account or API key.
+The [Custoden CLI](https://github.com/Custoden/cli) calls this API from your terminal. It needs Node.js 20 or later. No account or API key is needed.
 
 ```bash
 npx custoden check express lodash@4.17.21 requests==2.32.3
@@ -20,6 +20,9 @@ npx custoden check express lodash@4.17.21 requests==2.32.3
 | `custoden workflow [file...]` | [Analyze a workflow](/api-reference/analyze-a-workflow) |
 | `custoden repo <owner/repo>` | [Scan a repository](/api-reference/scan-a-repository) |
 | `custoden runs <owner/repo>` | [Scan recent runs](/api-reference/scan-recent-runs) |
+| `custoden login` | Connects a free [account](/getting-started/accounts) to remove rate limits |
+| `custoden logout` | Disconnects this device from your account |
+| `custoden whoami` | Shows which account the CLI uses |
 
 Packages are npm by default. Use `pypi:name`, `name==1.2.3` or `--pypi` for PyPI.
 
@@ -89,4 +92,12 @@ The hook checks new and updated dependencies, workflows and CI files, and blocks
 
 ## Rate limits
 
-The CLI shares the API's [rate limits](/getting-started/rate-limits) for your IP address. When it reaches the per-minute limit, it waits and continues. For pull requests, the [GitHub Action](/guides/github-action) is a better fit.
+Without an account, the CLI shares the API's [rate limits](/getting-started/rate-limits) for your IP address. When it reaches the per-minute limit, it waits and continues. For pull requests, the [GitHub Action](/guides/github-action) is a better fit.
+
+To remove the limits, connect a free account once:
+
+```bash
+npx custoden login
+```
+
+It opens custoden.com, where you sign in with an email code and approve the connection. The connection does not expire, and the [MCP server](/guides/mcp-server) uses it too. In CI, set `CUSTODEN_API_KEY` to a key from your [dashboard](https://custoden.com/dashboard) instead. See [Accounts and API keys](/getting-started/accounts).
